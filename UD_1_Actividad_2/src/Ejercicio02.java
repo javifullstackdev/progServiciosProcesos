@@ -7,7 +7,7 @@ import java.io.InputStreamReader;
 public class Ejercicio02 {
 
     /*
-     * Crea un programa al que se le ase como argumento de línea
+     * Crea un programa al que se le pase como argumento de línea
      * de comandos la ruta o path de un directorio
      * El path introducido debe ser el de un directorio, y si no existe,
      * debe mostrarse un mensaje de error, y también si existe,
@@ -17,7 +17,7 @@ public class Ejercicio02 {
 
     public static void main(String[] args) {
 
-        // Programaciónm defensiva
+        // Programación defensiva
         if(args.length != 1) {
             System.out.println("El programa necesita un solo argumento");
             System.exit(1);
@@ -38,6 +38,7 @@ public class Ejercicio02 {
 
                 InputStream is = p.getInputStream();
                 BufferedReader bReader = new BufferedReader(new InputStreamReader(is));
+                
                 String linea;
 
                 while((linea = bReader.readLine()) != null) {

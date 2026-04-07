@@ -15,6 +15,8 @@ public class Ejemplo2 {
 
         File fichero = new File("entrada.txt");
 
+        // Comprobamos que el fichero existe para redireccionar la entrada
+
         if (fichero.exists()) {
             pBuilder.redirectInput(new File("entrada.txt"));
         }

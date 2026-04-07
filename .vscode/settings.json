@@ -1,0 +1,7 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar",
+        "UD_3_Actividad_4/lib/mysql-connector-j-9.5.0.jar"
+    ]
+}

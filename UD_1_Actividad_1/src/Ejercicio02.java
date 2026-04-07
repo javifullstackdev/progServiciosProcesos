@@ -44,18 +44,14 @@ public class Ejercicio02 {
             } else {
                 System.out.println("El proceso ha finalizado");
             }
-
-
             
         } catch (IOException e) {
-
+            System.out.println("Error al iniciar el proceso");
             e.printStackTrace();
 
         } catch (InterruptedException e) {
+            System.out.println("Error al detener el proceso");
             e.printStackTrace();
         }
-        
-        
     }
-
 }

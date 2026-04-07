@@ -1,3 +1,5 @@
+import Ejercicio2.Cliente;
+
 public class MainFabrica {
 
     public static void main(String[] args) {
