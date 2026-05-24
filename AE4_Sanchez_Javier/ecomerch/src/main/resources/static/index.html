@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMerch S.A. – Gestión de productos</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+        h1 { color: #2e7d32; }
+        h2 { color: #388e3c; border-bottom: 2px solid #c8e6c9; padding-bottom: 5px; margin-top: 40px; }
+        .seccion { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { margin-top: 14px; padding: 10px 20px; background: #2e7d32; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #1b5e20; }
+        #resultado { margin-top: 14px; padding: 10px; background: #e8f5e9; border-radius: 4px; white-space: pre-wrap; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th { background: #2e7d32; color: white; padding: 8px; text-align: left; }
+        td { padding: 8px; border-bottom: 1px solid #ddd; }
+        tr:hover { background: #f1f8e9; }
+    </style>
+</head>
+<body>
+
+<h1>EcoMerch S.A. – Gestión de productos</h1>
+
+<div class="seccion">
+    <h2>Listar productos</h2>
+    <button onclick="cargarProductos()">Cargar productos</button>
+    <table id="tablaProductos" style="display:none">
+        <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Stock</th><th>Categoría</th></tr>
+        </thead>
+        <tbody id="bodyProductos"></tbody>
+    </table>
+</div>
+
+
+<div class="seccion">
+    <h2>Añadir producto</h2>
+    <label>Nombre</label>
+    <input type="text" id="c_nombre" placeholder="Nombre del producto">
+    <label>Descripción</label>
+    <input type="text" id="c_descripcion" placeholder="Descripción del producto">
+    <label>Precio (€)</label>
+    <input type="number" id="c_precio" step="0.01" placeholder="0.00">
+    <label>Stock</label>
+    <input type="number" id="c_stock" placeholder="0">
+    <label>ID de categoría</label>
+    <input type="number" id="c_categoriaId" placeholder="1, 2 o 3">
+    <button onclick="crearProducto()">Crear producto</button>
+    <div id="resultado_create"></div>
+</div>
+
+
+<div class="seccion">
+    <h2>Modificar producto</h2>
+    <label>ID del producto a modificar</label>
+    <input type="number" id="u_id" placeholder="ID del producto">
+    <label>Nuevo nombre</label>
+    <input type="text" id="u_nombre" placeholder="Nuevo nombre">
+    <label>Nueva descripción</label>
+    <input type="text" id="u_descripcion" placeholder="Nueva descripción">
+    <label>Nuevo precio (€)</label>
+    <input type="number" id="u_precio" step="0.01" placeholder="0.00">
+    <label>Nuevo stock</label>
+    <input type="number" id="u_stock" placeholder="0">
+    <label>ID de categoría</label>
+    <input type="number" id="u_categoriaId" placeholder="1, 2 o 3">
+    <button onclick="actualizarProducto()">Actualizar producto</button>
+    <div id="resultado_update"></div>
+</div>
+
+<script>
+    const BASE_URL = 'http://localhost:4000';
+
+    async function cargarProductos() {
+        const respuesta = await fetch(`${BASE_URL}/producto`);
+        const productos = await respuesta.json();
+
+        const tbody = document.getElementById('bodyProductos');
+        tbody.innerHTML = '';
+
+        productos.forEach(p => {
+            const fila = `<tr>
+                <td>${p.id}</td>
+                <td>${p.nombre}</td>
+                <td>${p.descripcion}</td>
+                <td>${p.precio} €</td>
+                <td>${p.stock}</td>
+                <td>${p.categoria ? p.categoria.nombre : '-'}</td>
+            </tr>`;
+            tbody.innerHTML += fila;
+        });
+
+        document.getElementById('tablaProductos').style.display = 'table';
+    }
+
+    async function crearProducto() {
+        const nuevoProducto = {
+            nombre:      document.getElementById('c_nombre').value,
+            descripcion: document.getElementById('c_descripcion').value,
+            precio:      parseFloat(document.getElementById('c_precio').value),
+            stock:       parseInt(document.getElementById('c_stock').value),
+            categoria:   { id: parseInt(document.getElementById('c_categoriaId').value) }
+        };
+
+        const respuesta = await fetch(`${BASE_URL}/producto`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(nuevoProducto)
+        });
+
+        const productoCreado = await respuesta.json();
+        document.getElementById('resultado_create').textContent =
+            `Producto creado con ID ${productoCreado.id}: ${productoCreado.nombre}`;
+    }
+
+    async function actualizarProducto() {
+        const id = document.getElementById('u_id').value;
+        const datosActualizados = {
+            nombre:      document.getElementById('u_nombre').value,
+            descripcion: document.getElementById('u_descripcion').value,
+            precio:      parseFloat(document.getElementById('u_precio').value),
+            stock:       parseInt(document.getElementById('u_stock').value),
+            categoria:   { id: parseInt(document.getElementById('u_categoriaId').value) }
+        };
+
+        const respuesta = await fetch(`${BASE_URL}/producto/${id}`, {
+            method:  'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(datosActualizados)
+        });
+
+        if (respuesta.ok) {
+            const productoActualizado = await respuesta.json();
+            document.getElementById('resultado_update').textContent =
+                `Producto ${productoActualizado.id} actualizado correctamente: ${productoActualizado.nombre}`;
+        } else {
+            document.getElementById('resultado_update').textContent =
+                `Error: no se encontro el producto con ID ${id}`;
+        }
+    }
+</script>
+
+</body>
+</html>
